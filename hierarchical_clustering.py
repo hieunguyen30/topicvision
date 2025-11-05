@@ -1,7 +1,3 @@
-"""
-I imported this from hw. Will make adjustments
-"""
-
 import numpy as np
 
 
@@ -15,6 +11,7 @@ class HierarchicalClustering(object):
         self.clustering = np.zeros((self.N - 1, 4))
         self.cluster_sizes = np.zeros(self.N * 2 - 1)
         self.cluster_sizes[: self.N] = 1
+        self.members = {i: {i} for i in range(self.N)}
 
     def create_distances(self, points: np.ndarray) -> np.ndarray:
         """
@@ -30,7 +27,7 @@ class HierarchicalClustering(object):
         """
         sq = np.sum(self.points ** 2, axis = 1, keepdims = True)
         sq_dist = sq + sq.T - 2 * (self.points @ self.points.T)
-        distances = np.sqrt(sq_dist)
+        distances = np.sqrt(np.abs(sq_dist))
         np.fill_diagonal(distances, np.inf)
         cluster_ids = np.array([i for i in range(self.N)])
 
@@ -71,6 +68,11 @@ class HierarchicalClustering(object):
         new_id = self.N + self.current_iteration
         self.cluster_sizes[new_id] = sizex + sizey
 
+        new_member = self.members[idx] | self.members[idy]
+        self.members[new_id] = new_member
+        del self.members[idx]
+        del self.members[idy]
+
         self.clustering[self.current_iteration] = [idx, idy, dist, self.cluster_sizes[new_id]]
 
         self.cluster_ids[x] = new_id
@@ -82,11 +84,15 @@ class HierarchicalClustering(object):
         """
         Fits the model on the dataset by calling `iterate`.
         Each call of `iterate` should combine two clusters, logging what was combined in self.clustering
-
-        Return:
-            self.clustering, where self.clustering[iteration_index] = [i, j, distance between i and j, size of new cluster]
         """
         for _ in range(self.N - 1):
             self.iterate()
-        
-        return self.clustering
+
+    
+    def iterate_until(self, stop):
+        """
+        Fits the model for stop iterations
+        Use this after running fit to find an optimal iteration count
+        """
+        for _ in range(stop):
+            self.iterate()
