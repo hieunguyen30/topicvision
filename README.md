@@ -4,9 +4,9 @@ This contains all of the functions and data for implementing the hierarchal clus
 ├── data/ # Dataset files
 │ ├── data.npy # Numpy array containing feature vectors
 │ └── label.csv # CSV file with class labels
+├── .gitignore # Files ignored by Git
+├──  README.md # Documentation
 ├── hierarchical_clustering.ipynb # Jupyter notebook with clustering pipeline and evaluation
 ├── hierarchical_clustering.py # Implementation of the HierarchicalClustering class
-├── requirements.txt # Python dependencies
-├── .gitignore # Files ignored by Git
-└── README.md # Documentation
+└── requirements.txt # Python dependencies
 ```
