@@ -6,7 +6,7 @@ This contains all of the functions and data for implementing the hierarchal clus
 │ └── label.csv # CSV file with class labels
 ├── .gitignore # Files ignored by Git
 ├──  README.md # Documentation
-├── hierarchical_clustering.ipynb # Jupyter notebook with clustering pipeline and evaluation
+├── hierarachical_clustering.ipynb # Jupyter notebook with clustering pipeline and evaluation
 ├── hierarchical_clustering.py # Implementation of the HierarchicalClustering class
 └── requirements.txt # Python dependencies
 ```
