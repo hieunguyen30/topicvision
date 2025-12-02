@@ -244,11 +244,6 @@ def main():
     base_acc = accuracy_score(y_test, y_test_pred_base)
     base_f1 = f1_score(y_test, y_test_pred_base, average="macro")
     base_report = classification_report(y_test, y_test_pred_base)
-    # print("\n=== Naive baseline (avg topic prob) on TEST ===")
-    # print("Accuracy:", base_acc)
-    # print("Macro F1:", base_f1)
-    # print("\nClassification report:")
-    # print(base_report)
 
     with open(os.path.join(output_dir, "baseline_results.txt"), "w") as f:
         f.write("Naive baseline (avg topic prob) on TEST\n")
