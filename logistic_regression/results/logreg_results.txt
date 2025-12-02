@@ -20,3 +20,158 @@ Transportation       0.57      0.75      0.65        28
       accuracy                           0.78       471
      macro avg       0.73      0.77      0.75       471
   weighted avg       0.79      0.78      0.78       471
+
+=== TOPIC FEATURE IMPORTANCE ===
+Topic: Animals
+Top POSITIVE classes:
+  penguin                   5.678
+  spider                    5.589
+  horse                     5.567
+  toad                      5.425
+  gorilla                   5.378
+Top NEGATIVE classes:
+  t-shirt                   -2.766
+  people                    -2.727
+  ladder                    -2.546
+  billiards                 -2.174
+  light-house               -2.072
+
+Topic: Clothing
+Top POSITIVE classes:
+  socks                     9.434
+  eyeglasses                8.609
+  top-hat                   8.481
+  backpack                  7.970
+  tennis-shoes              7.747
+Top NEGATIVE classes:
+  clutter                   -2.137
+  ladder                    -2.113
+  horse                     -2.047
+  billiards                 -1.843
+  jesus-christ              -1.805
+
+Topic: Food
+Top POSITIVE classes:
+  sushi                     9.277
+  ice-cream-cone            9.271
+  spaghetti                 8.471
+  coffee-mug                8.170
+  wine-bottle               8.131
+Top NEGATIVE classes:
+  ladder                    -3.646
+  horse                     -3.325
+  hammock                   -3.041
+  airplanes-101             -2.030
+  traffic-light             -2.024
+
+Topic: Humans
+Top POSITIVE classes:
+  people                    11.163
+  segway                    9.926
+  billiards                 6.706
+  ladder                    6.318
+  faces-easy-101            5.074
+Top NEGATIVE classes:
+  clutter                   -1.900
+  buddha-101                -1.370
+  airplanes-101             -1.122
+  speed-boat                -1.020
+  stained-glass             -1.013
+
+Topic: Music
+Top POSITIVE classes:
+  mandolin                  8.022
+  electric-guitar-101       7.865
+  harp                      7.600
+  sheet-music               7.096
+  tambourine                6.946
+Top NEGATIVE classes:
+  people                    -4.093
+  t-shirt                   -3.015
+  light-house               -2.282
+  mushroom                  -2.186
+  horse                     -2.148
+
+Topic: Nature
+Top POSITIVE classes:
+  waterfall                 7.099
+  saturn                    7.032
+  grapes                    6.715
+  lightning                 6.618
+  cactus                    6.577
+Top NEGATIVE classes:
+  people                    -3.137
+  ladder                    -2.163
+  billiards                 -2.093
+  airplanes-101             -1.866
+  backpack                  -1.674
+
+Topic: Recreation
+Top POSITIVE classes:
+  baseball-glove            8.728
+  soccer-ball               7.477
+  baseball-bat              7.227
+  basketball-hoop           7.090
+  hot-air-balloon           6.423
+Top NEGATIVE classes:
+  yarmulke                  -2.387
+  segway                    -2.042
+  covered-wagon             -2.004
+  light-house               -1.890
+  minaret                   -1.811
+
+Topic: Religion
+Top POSITIVE classes:
+  yarmulke                  12.025
+  buddha-101                10.104
+  jesus-christ              9.825
+  menorah-101               7.976
+  tuning-fork               6.917
+Top NEGATIVE classes:
+  hammock                   -2.820
+  binoculars                -1.936
+  billiards                 -1.844
+  socks                     -1.746
+  mattress                  -1.641
+
+Topic: Structures
+Top POSITIVE classes:
+  hot-tub                   8.312
+  teepee                    7.778
+  light-house               7.688
+  tombstone                 6.620
+  picnic-table              6.501
+Top NEGATIVE classes:
+  people                    -4.102
+  t-shirt                   -1.671
+  cowboy-hat                -1.433
+  mushroom                  -1.382
+  wine-bottle               -1.339
+
+Topic: Transportation
+Top POSITIVE classes:
+  traffic-light             9.372
+  snowmobile                8.998
+  covered-wagon             7.876
+  blimp                     7.363
+  speed-boat                7.338
+Top NEGATIVE classes:
+  t-shirt                   -2.713
+  light-house               -2.020
+  frisbee                   -1.961
+  ak47                      -1.932
+  electric-guitar-101       -1.835
+
+Topic: Violence
+Top POSITIVE classes:
+  cannon                    9.743
+  boxing-glove              9.114
+  human-skeleton            8.618
+  ak47                      7.393
+  airplanes-101             5.411
+Top NEGATIVE classes:
+  billiards                 -2.657
+  cowboy-hat                -2.169
+  eyeglasses                -2.155
+  hammock                   -1.935
+  guitar-pick               -1.803
