@@ -16,6 +16,7 @@ from sklearn.metrics import (
 import joblib
 from object_indices import object_indices_dict
 from collections import defaultdict
+import matplotlib.pyplot as plt
 
 # Map topics
 
@@ -116,7 +117,7 @@ def baseline_predict(X, topic_to_indices, topics):
         for t in topics:
             inds = topic_to_indices[t]
             if len(inds) == 0:
-                scores[t] = -1e9  # shouldn't happen, but be safe
+                scores[t] = -1e9  
             else:
                 scores[t] = float(np.mean(probs[inds]))
         best_topic = max(scores, key=scores.get)
@@ -140,27 +141,44 @@ def evaluate(model, X, y, name=""):
 
 # Importance of each feature for logreg
 
-def inspect_weights(model, k=5):
-    print("\n=== TOPIC FEATURE IMPORTANCE ===")
-    topics = model.classes_
-    coef = model.coef_  # shape (num_topics, 257)
+def inspect_weights(model, f, k=5):
 
-    for i, topic in enumerate(topics):
-        weights = coef[i]
-        top_pos = weights.argsort()[-k:][::-1]
-        top_neg = weights.argsort()[:k]
+    with open(f, 'w') as output:
+            
+        output.write("\n=== TOPIC FEATURE IMPORTANCE ===")
+        topics = model.classes_
+        coef = model.coef_  # shape (num_topics, 257)
 
-        print(f"\nTopic: {topic}")
-        print("Top POSITIVE classes:")
-        for idx in top_pos:
-            class_name = YOLO_INDEX_TO_CLASS[idx]
-            print(f"  {class_name:25s} {weights[idx]:.3f}")
+        for i, topic in enumerate(topics):
+            weights = coef[i]
+            top_pos = weights.argsort()[-k:][::-1]
+            top_neg = weights.argsort()[:k]
 
-        print("Top NEGATIVE classes:")
-        for idx in top_neg:
-            class_name = YOLO_INDEX_TO_CLASS[idx]
-            print(f"  {class_name:25s} {weights[idx]:.3f}")
+            output.write(f"\nTopic: {topic}")
+            output.write("Top POSITIVE classes:")
+            for idx in top_pos:
+                class_name = YOLO_INDEX_TO_CLASS[idx]
+                output.write(f"  {class_name:25s} {weights[idx]:.3f}")
 
+            output.write("Top NEGATIVE classes:")
+            for idx in top_neg:
+                class_name = YOLO_INDEX_TO_CLASS[idx]
+                output.write(f"  {class_name:25s} {weights[idx]:.3f}")
+
+def plot_confusion_matrix(y_true, y_pred, class_names, filename):
+    cm = confusion_matrix(y_true, y_pred, labels=class_names)
+    fig, ax = plt.subplots(figsize=(6, 6))
+    im = ax.imshow(cm, interpolation='nearest')
+    ax.set_xticks(np.arange(len(class_names)))
+    ax.set_yticks(np.arange(len(class_names)))
+    ax.set_xticklabels(class_names, rotation=45, ha="right")
+    ax.set_yticklabels(class_names)
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("True")
+    ax.set_title("Confusion Matrix")
+    fig.tight_layout()
+    plt.savefig(filename)   # e.g. "results/logreg_confusion_matrix.png"
+    plt.close(fig)
 
 # Pipeline
 
@@ -227,12 +245,7 @@ def main():
     logreg_f1 = f1_score(y_test, y_test_pred, average="macro")
     logreg_report = classification_report(y_test, y_test_pred)
 
-    # print("\n=== Logistic Regression on TEST ===")
-    # print("Accuracy:", logreg_acc)
-    # print("Macro F1:", logreg_f1)
-    # print("\nClassification report:")
-    # print(logreg_report)
-
+    k = 5
     with open(os.path.join(output_dir, "logreg_results.txt"), "w") as f:
         f.write("Logistic Regression on TEST\n")
         f.write(f"Accuracy: {logreg_acc:.4f}\n")
@@ -240,10 +253,31 @@ def main():
         f.write("Classification report:\n")
         f.write(logreg_report)
 
-    inspect_weights(model)
+        f.write("\n=== TOPIC FEATURE IMPORTANCE ===")
+        topics = model.classes_
+        coef = model.coef_  # shape (num_topics, 257)
+
+        for i, topic in enumerate(topics):
+            weights = coef[i]
+            top_pos = weights.argsort()[-k:][::-1]
+            top_neg = weights.argsort()[:k]
+
+            f.write(f"\nTopic: {topic}\n")
+            f.write("Top POSITIVE classes:\n")
+            for idx in top_pos:
+                class_name = YOLO_INDEX_TO_CLASS[idx]
+                f.write(f"  {class_name:25s} {weights[idx]:.3f}\n")
+
+            f.write("Top NEGATIVE classes:\n")
+            for idx in top_neg:
+                class_name = YOLO_INDEX_TO_CLASS[idx]
+                f.write(f"  {class_name:25s} {weights[idx]:.3f}\n")
+
+    # inspect_weights(model, 'results/logreg_results.txt')
     joblib.dump(model, "logreg_topic_model.pkl")
     print("\nModel saved as logreg_topic_model.pkl")
 
+    plot_confusion_matrix(y_test, y_test_pred, topics, "results/logreg_confusion_matrix.png")
 
 if __name__ == "__main__":
     main()
