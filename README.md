@@ -192,7 +192,7 @@ We now compare the three main approaches:
 | Model                                   | Type          | Uses labels? | Key metrics (topic-level)                   | Strengths                                                 | Limitations |
 |----------------------------------------|---------------|--------------|---------------------------------------------|-----------------------------------------------------------|-------------|
 | Hierarchical clustering (avg linkage, cutoff 0.8) | Unsupervised | ✗            | ARI ≈ 0.54, Purity ≈ 0.69, F-measure ≈ 0.53 | Reveals natural structure; good for exploratory analysis. | Does not directly optimize for topic classification; clusters are imbalanced and overlapping. |
-| Naive topic baseline                   | Supervised    | ✓ (frequencies only) | Accuracy = 0.7707, Macro F1 = 0.7256        | Extremely simple; strong because it exploits imbalance.   | Ignores image content; cannot adapt if topic distribution shifts. |
+| Convolutional Neural Network                  | Supervised    | ✓ (frequencies only) | Accuracy = 0.7707, Macro F1 = 0.7256        | Extremely simple; strong because it exploits imbalance.   | Ignores image content; cannot adapt if topic distribution shifts. |
 | Logistic regression                    | Supervised    | ✓ (full labels) | Accuracy = 0.7813, Macro F1 = 0.7456        | Uses object features; interpretable weights; improves minority topics. | Linear decision boundaries; still struggles with visually overlapping topics. |
 
 Key takeaways:
