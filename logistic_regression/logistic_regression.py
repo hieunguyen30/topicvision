@@ -166,18 +166,59 @@ def inspect_weights(model, f, k=5):
                 output.write(f"  {class_name:25s} {weights[idx]:.3f}")
 
 def plot_confusion_matrix(y_true, y_pred, class_names, filename):
+    """
+    Plot a row-normalized confusion matrix with annotations.
+
+    y_true, y_pred: arrays of topic labels (strings)
+    class_names: list of topics in the desired order
+    filename: where to save the PNG
+    """
+    from sklearn.metrics import confusion_matrix
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    # Raw confusion matrix
     cm = confusion_matrix(y_true, y_pred, labels=class_names)
-    fig, ax = plt.subplots(figsize=(6, 6))
-    im = ax.imshow(cm, interpolation='nearest')
+
+    # Row-normalize: each row sums to 1
+    cm_sum = cm.sum(axis=1, keepdims=True)
+    # Avoid division by zero
+    cm_sum[cm_sum == 0] = 1
+    cm_norm = cm.astype("float") / cm_sum
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    im = ax.imshow(cm_norm, interpolation="nearest")
+    cbar = fig.colorbar(im, ax=ax)
+    cbar.ax.set_ylabel("Proportion of true class", rotation=-90, va="bottom")
+
+    # Axis ticks/labels
     ax.set_xticks(np.arange(len(class_names)))
     ax.set_yticks(np.arange(len(class_names)))
     ax.set_xticklabels(class_names, rotation=45, ha="right")
     ax.set_yticklabels(class_names)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("True")
-    ax.set_title("Confusion Matrix")
+    ax.set_title("Normalized Confusion Matrix")
+
+    # Annotate cells with values
+    for i in range(cm_norm.shape[0]):
+        for j in range(cm_norm.shape[1]):
+            value = cm_norm[i, j]
+            # Only label non-trivial entries
+            if value > 0.01:
+                text = f"{value:.2f}"
+                ax.text(
+                    j,
+                    i,
+                    text,
+                    ha="center",
+                    va="center",
+                    fontsize=6,
+                )
+
     fig.tight_layout()
-    plt.savefig(filename)   # e.g. "results/logreg_confusion_matrix.png"
+    plt.savefig(filename, dpi=300)
     plt.close(fig)
 
 # Pipeline
@@ -277,7 +318,12 @@ def main():
     joblib.dump(model, "logreg_topic_model.pkl")
     print("\nModel saved as logreg_topic_model.pkl")
 
-    plot_confusion_matrix(y_test, y_test_pred, topics, "results/logreg_confusion_matrix.png")
+    plot_confusion_matrix(
+    y_test,
+    y_test_pred,
+    topics,
+    "results/logreg_confusion_matrix_normalized.png",
+)
 
 if __name__ == "__main__":
     main()

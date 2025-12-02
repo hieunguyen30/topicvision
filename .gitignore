@@ -1,2 +1,13 @@
 venv
 .DS_Store
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Model artifacts
+*.pkl
+
+# Generated result files (keep .py scripts)
+logistic_regression/results/*.txt
+logistic_regression/results/*.png

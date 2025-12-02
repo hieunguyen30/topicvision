@@ -7,7 +7,24 @@ Image classification is a key task in machine learning. It assigns images to pre
 An image classifier recognises features in an image with different mathematical techniques. [1] In the early days of computer vision, hand-crafted feature extraction methods like SIFT and BoW were sensitive to image changes, which limited their accuracy and scalability. [2] A major breakthrough occurred in 2012 when Krizhevsky et al. introduced a CNN that achieved a historical top-5 test error rate of 15.3%. [3] This marked a shift in image classification, establishing CNNs and hierarchical feature representations as the foundation of modern image classification.
 
 ### Dataset
-We will use the [Caltech 256 Image Dataset](https://www.kaggle.com/datasets/jessicali9530/caltech256), containing 30,607 labelled images across 257 object categories. This dataset offers a wide range of images and category types, making it well-suited for evaluating how well models perform across different visual topics.
+We use the [Caltech 256 Image Dataset](https://www.kaggle.com/datasets/jessicali9530/caltech256), containing 30,607 labelled images across 257 object categories. This dataset offers a wide range of images and category types, making it well-suited for evaluating how well models perform across different visual topics.
+
+To study **general topics** rather than fine-grained objects, we group the original 257 object categories into 11 high-level topics:
+
+- Animals
+- Clothing
+- Food
+- Humans
+- Music
+- Nature
+- Recreation
+- Religion
+- Structures
+- Transportation
+- Violence
+
+Each Caltech class is mapped into exactly one topic (e.g., `sushi`, `pizza`, `ice-cream-cone` → Food; `soccer-ball`, `baseball-bat`, `basketball-hoop` → Recreation; `ak47`, `cannon`, `boxing-glove` → Violence).
+
 
 ## 2. Problem and Motivation
 
@@ -42,7 +59,7 @@ This groups images into tree-like structures, making it possible for us to explo
 
 ### Visualizations
 
-### Hierarchical Clustering
+### 4.1 Hierarchical Clustering
 
 #### Method
 
@@ -105,12 +122,98 @@ Using average linkage with 0.8 maximum merge distance seems to be the sweet spot
 #### Why the Model Performed This Way
 - We standardized the data and applied PCA(50) before clustering, which likely reduced noise and is part of the reason we could reach a decent ARI and purity.
 - Due to the image variability, there is still background and pose variation, so we can’t expect very high internal scores, but the external scores tell us the structure is definitely there.
+---
+### 4.2 Convolutional Neural Networks
 
-#### Next Steps
-- Compare with K-means on these PCA features to see whether a partitioning method gives a higher silhouette score on this dataset.
-- Move to supervised models (logistic regression / CNN features) using these same features to meet our project’s overall goal of high-recall image → topic classification.
+---
 
+### 4.3 Logistic Regression Results
 
+We now evaluate the multinomial logistic regression model trained on YOLO probabilities.
+
+#### Quantitative metrics
+
+On the held-out test set, logistic regression achieves:
+
+- **Accuracy:** 0.7813  
+- **Macro F1:** 0.7456  
+
+Compared to the naive baseline (Accuracy 0.7707, Macro F1 0.7256), logistic regression improves both overall accuracy and macro-averaged F1, meaning it is especially helpful for smaller topics.
+
+#### Normalized confusion matrix
+
+The figure below shows the **row-normalized confusion matrix** for logistic regression. Each row sums to 1 and can be interpreted as: “Given a true topic, how is probability mass distributed over predicted topics?”
+
+![Logistic regression normalized confusion matrix](images/logreg_confusion_matrix_normalized.png)
+
+Most of the mass lies on the diagonal, indicating that the model usually predicts the correct topic. However, we still observe systematic confusions:
+
+- **Recreation** images sometimes appear as **Transportation** or **Animals** when sports scenes include vehicles or animals.
+- **Structures** vs **Nature** occasionally get mixed when outdoor scenes contain both buildings and natural scenery.
+- **Violence** can be confused with **Transportation** (e.g., jets, tanks) since these objects appear in both domains.
+
+The matrix highlights where the decision boundaries between topics remain fuzzy.
+
+#### Per-topic F1 comparison
+
+To better understand where logistic regression helps (or hurts) relative to the naive baseline, we plot the **per-topic F1-score** for both models:
+
+![Per-topic F1 comparison](images/topic_f1_baseline_vs_logreg.png)
+
+Several trends stand out:
+
+- **Large gains on small or ambiguous topics.**  
+  Logistic regression substantially improves F1 for **Humans** (0.35 → 0.64), **Clothing** (0.74 → 0.84), and **Religion** (0.75 → 0.83). These topics are relatively rare and visually subtle, so using object-level features clearly helps beyond guessing from label frequencies.
+
+- **Similar performance on dominant topics.**  
+  For **Animals** and **Nature**, both models perform very well (≈0.85–0.89 F1). Logistic regression slightly improves Animals while keeping Nature essentially unchanged, which is consistent with these topics being visually distinctive.
+
+- **Tradeoffs on overlapping topics.**  
+  On **Food**, **Music**, **Recreation**, **Structures**, **Transportation**, and **Violence**, the logistic regression F1 is within ±0.06 of the baseline. In some of these classes (e.g., Food, Music, Transportation) the baseline actually has slightly higher F1. This suggests that a linear model on our current feature representation sometimes struggles when different topics share similar objects (e.g., vehicles in both Recreation and Transportation, or people across many categories).
+
+Overall, the bar chart makes the tradeoff clear: logistic regression is not uniformly better for every topic, but it **substantially improves several minority or safety-relevant topics** while roughly matching the baseline elsewhere.
+
+#### Feature importance and interpretability
+
+Inspecting the learned weights provides an interpretable explanation of the model’s behavior. For example:
+
+- **Food:** high positive weights for `sushi`, `ice-cream-cone`, `spaghetti`, `coffee-mug`, `wine-bottle`, and strong negative weights for structural/vehicle classes like `ladder` and `airplanes-101`.
+- **Recreation:** positive weights for `baseball-glove`, `soccer-ball`, `baseball-bat`, `basketball-hoop`, `hot-air-balloon`, and negative weights for religious or structural classes.
+- **Violence:** positive weights for `cannon`, `boxing-glove`, `human-skeleton`, `ak47`, `fighter-jet`, and negative weights for benign classes such as `eyeglasses` or `hammock`.
+
+Across topics, the model assigns high positive weights to semantically relevant objects and negative weights to incompatible ones, supporting our claim that logistic regression is an interpretable and meaningful baseline.
+
+---
+
+### 4.4 Comparison of Models
+
+We now compare the three main approaches:
+
+| Model                                   | Type          | Uses labels? | Key metrics (topic-level)                   | Strengths                                                 | Limitations |
+|----------------------------------------|---------------|--------------|---------------------------------------------|-----------------------------------------------------------|-------------|
+| Hierarchical clustering (avg linkage, cutoff 0.8) | Unsupervised | ✗            | ARI ≈ 0.54, Purity ≈ 0.69, F-measure ≈ 0.53 | Reveals natural structure; good for exploratory analysis. | Does not directly optimize for topic classification; clusters are imbalanced and overlapping. |
+| Naive topic baseline                   | Supervised    | ✓ (frequencies only) | Accuracy = 0.7707, Macro F1 = 0.7256        | Extremely simple; strong because it exploits imbalance.   | Ignores image content; cannot adapt if topic distribution shifts. |
+| Logistic regression                    | Supervised    | ✓ (full labels) | Accuracy = 0.7813, Macro F1 = 0.7456        | Uses object features; interpretable weights; improves minority topics. | Linear decision boundaries; still struggles with visually overlapping topics. |
+
+Key takeaways:
+
+- **Unsupervised vs supervised.** Clustering shows that the image space has meaningful structure even without labels, but supervised models are needed to reach high topic classification performance.
+- **Importance of baselines.** Because the naive baseline is already strong, any useful model must beat ≈0.77 accuracy / 0.73 macro F1. Logistic regression clears this bar while also providing interpretability.
+- **Benefit of semantic features.** Incorporating YOLO-derived object probabilities gives logistic regression a clear advantage on several minority and safety-sensitive topics, illustrating the value of high-level semantic features for general-topic classification.
+
+---
+
+### 4.5 Next Steps
+
+Beyond our current models, several extensions could further improve topic-level classification:
+
+- **Richer image embeddings.** Use CLIP, ViT, or fine-tuned CNN embeddings that capture more global context (backgrounds, relationships between objects) in addition to YOLO object detections.
+- **Non-linear classifiers.** Train a small MLP or fine-tune a CNN head on top of the embeddings to learn non-linear decision boundaries, particularly for overlapping topics (Recreation vs Transportation, Food vs Structures).
+- **Cost-sensitive training.** Apply class-balanced or focal losses to further boost performance on rare but important topics like Violence and Humans.
+- **Probability calibration and thresholds.** Calibrate logistic regression probabilities and define topic-specific thresholds to turn the model into a high-recall safety filter for downstream generative or agentic systems.
+- **Refining topic taxonomy.** Adjust the mapping from Caltech classes to topics (e.g., splitting ambiguous classes or introducing a “multi-topic” class) to reduce label noise and sharpen decision boundaries.
+
+These steps would move the project from an interpretable baseline to a production-ready general-topic classifier suitable as a guardrail in real AI systems.
 
 ## References
 
