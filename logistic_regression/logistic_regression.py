@@ -2,6 +2,7 @@
 
 import json
 import glob
+import os
 import numpy as np
 from collections import defaultdict
 from sklearn.model_selection import train_test_split
@@ -34,8 +35,15 @@ with open('topics_text.txt', 'r') as f:
 
 YOLO_INDEX_TO_CLASS = object_indices_dict
 
-# def build_topic_index_mapping():
-    
+# Map topics to a list of indices for the corresponding classes
+
+def build_topic_index_mapping():
+    topic_to_indices = defaultdict(list)
+    for index, class_name in YOLO_INDEX_TO_CLASS.items():
+        if class_name in CALTECH_TO_TOPIC:
+            topic = CALTECH_TO_TOPIC[class_name]
+            topic_to_indices[topic].append(index)
+    return topic_to_indices
     
 # Build the feature vectors and the y (mapping topic to vector)
 
@@ -130,7 +138,6 @@ def evaluate(model, X, y, name=""):
 
     return acc, f1
 
-
 # Importance of each feature for logreg
 
 def inspect_weights(model, k=5):
@@ -168,6 +175,29 @@ def main():
 
     X_train, X_val, X_test, y_train, y_val, y_test = make_splits(X, y)
 
+    output_dir = "results"
+
+    topic_to_indices = build_topic_index_mapping()
+    topics = sorted(topic_to_indices.keys())
+
+    y_test_pred_base = baseline_predict(X_test, topic_to_indices, topics)
+
+    base_acc = accuracy_score(y_test, y_test_pred_base)
+    base_f1 = f1_score(y_test, y_test_pred_base, average="macro")
+    base_report = classification_report(y_test, y_test_pred_base)
+    # print("\n=== Naive baseline (avg topic prob) on TEST ===")
+    # print("Accuracy:", base_acc)
+    # print("Macro F1:", base_f1)
+    # print("\nClassification report:")
+    # print(base_report)
+
+    with open(os.path.join(output_dir, "baseline_results.txt"), "w") as f:
+        f.write("Naive baseline (avg topic prob) on TEST\n")
+        f.write(f"Accuracy: {base_acc:.4f}\n")
+        f.write(f"Macro F1: {base_f1:.4f}\n\n")
+        f.write("Classification report:\n")
+        f.write(base_report)
+
     # Hyperparameter tuning (simple)
     best_C = None
     best_f1 = -1
@@ -190,7 +220,25 @@ def main():
     )
 
     # Final test evaluation
-    evaluate(model, X_test, y_test, "Test")
+    # evaluate(model, X_test, y_test, "Test")
+    y_test_pred = model.predict(X_test)
+
+    logreg_acc = accuracy_score(y_test, y_test_pred)
+    logreg_f1 = f1_score(y_test, y_test_pred, average="macro")
+    logreg_report = classification_report(y_test, y_test_pred)
+
+    # print("\n=== Logistic Regression on TEST ===")
+    # print("Accuracy:", logreg_acc)
+    # print("Macro F1:", logreg_f1)
+    # print("\nClassification report:")
+    # print(logreg_report)
+
+    with open(os.path.join(output_dir, "logreg_results.txt"), "w") as f:
+        f.write("Logistic Regression on TEST\n")
+        f.write(f"Accuracy: {logreg_acc:.4f}\n")
+        f.write(f"Macro F1: {logreg_f1:.4f}\n\n")
+        f.write("Classification report:\n")
+        f.write(logreg_report)
 
     inspect_weights(model)
     joblib.dump(model, "logreg_topic_model.pkl")
