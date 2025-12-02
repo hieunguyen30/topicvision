@@ -1,0 +1,9 @@
+Animals: ant bee cow dog frog grizzly-bear horse llama owl porcupine snake sheep tortoise bass camel crab dolphin giraffe head-of-cat jellyfish lobster panda rabbit snail swan wolf bat chimp crayfish duck goat head-of-dog kangaroo octopus penguin raccoon starfish tick zebra bear cockroach crocodile elephant goose head-of-wolf leopard ostrich platypus skunk stingray toad spider
+Sports: baseball-bat kayak ski parachute baseball-glove minigolf soccer-ball diving-board canoe skateboard tennis-ball frisbee golf-club skate-board volleyball hot-air-balloon
+Violence: Grenade Saber Sword ak47 cannon boxing-glove human-skeleton knife rifle tank fighter-jet
+Transportation: airplane car-side helicopter motorboat steam-locomotive truck covered-wagon hovercraft pickup-truck wheelbarrow bicycle ladders school-bus tractor bus forklift motorbikes snowmobile train yacht traffic-light excavator
+Nature: cactus rainbow flower waterfall tree moon leaf sun water-lilly trilobite
+Structures: bridge gate palace door pyramid tower-of-pisa Eiffel-Tower house lighthouse telephone-booth
+Food: cup pretzel tea-pot hamburger pitcher strawberry wine-glass pizza sushi ice-cream-cone coffee-mug wine-bottle
+Clothing: backpack jacket T-shirt belt lanyard watch boot sneaker eyeglasses hat tennis-shoe top-hat
+Humans: face-easy hand people
