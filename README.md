@@ -124,6 +124,68 @@ Using average linkage with 0.8 maximum merge distance seems to be the sweet spot
 - Due to the image variability, there is still background and pose variation, so we can’t expect very high internal scores, but the external scores tell us the structure is definitely there.
 ---
 ### 4.2 Convolutional Neural Networks
+### 4.2 Convolutional Neural Networks (YOLOv8 Classification)
+
+#### Method
+
+We trained a YOLOv8n-cls convolutional neural network on the Caltech-256 dataset, regrouped into our 11 high-level topics. YOLOv8-CLS learns image features directly from raw pixels and predicts a topic label using a softmax classifier.
+
+Images were split into train/test per category, resized to 224×224, and trained for 10 epochs. The model outputs softmax probabilities over the 11 topics, allowing us to evaluate how well a CNN can infer broad topics from pixel content alone.
+
+#### Results
+
+On the held-out test set, YOLOv8 achieves:
+
+- **Accuracy:** 0.7860  
+- **Macro F1:** 0.7382  
+
+Classification report:
+
+| Topic | Precision | Recall | F1-score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| Animals | 0.98 | 0.83 | 0.90 | 118 |
+| Clothing | 0.68 | 0.88 | 0.77 | 17 |
+| Food | 0.82 | 0.74 | 0.78 | 19 |
+| Humans | 0.24 | 1.00 | 0.39 | 8 |
+| Nature | 0.67 | 0.92 | 0.77 | 13 |
+| Sports | 0.88 | 0.65 | 0.75 | 43 |
+| Structures | 0.67 | 1.00 | 0.80 | 4 |
+| Transportation | 0.76 | 0.80 | 0.78 | 20 |
+| Violence | 0.82 | 0.62 | 0.71 | 29 |
+
+Overall:
+- **Accuracy:** `0.7860`
+- **Macro F1:** `0.7382`
+- **Weighted F1:** `0.8123`
+
+#### Evaluation
+
+Several patterns emerge:
+
+* **Strong performance on visually distinctive topics.**  
+  Animals (F1 = 0.90), Transportation (F1 = 0.78), and Sports (F1 = 0.75) perform well due to consistent shapes and textures.
+
+* **Surprisingly strong performance on very small classes.**  
+  Despite only 4 test images, Structures achieves F1 = 0.80.
+
+* **Major weakness: Humans (F1 = 0.39).**  
+  Recall = 1.00 and precision = 0.24 indicates the model predicts “Humans” whenever a person appears, even if the true topic is Sports or Violence.
+
+* **Confusions across overlapping topics:**
+  - Violence ↔ Transportation (jets, tanks)
+  - Structures ↔ Nature (outdoor scenes)
+  - Recreation ↔ Animals (sports with animals)
+
+These reflect the difficulty of predicting abstract topics from pixel-level features.
+
+#### Why the Model Performed This Way
+
+- CNNs specialize in **local object features**, but topic labels require **global contextual reasoning**.
+- People appear across many categories, so the CNN misinterprets “contains a person” as “Humans topic.”
+- Topic labels are semantically abstract, making them harder to learn than object labels.
+- Data imbalance favors large classes (Animals, Sports), leading to stronger performance there.
+
+---
 
 ---
 
