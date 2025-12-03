@@ -57,11 +57,9 @@ This groups images into tree-like structures, making it possible for us to explo
 
 ## 4. Results and Discussion
 
-### Visualizations
-
 ### 4.1 Hierarchical Clustering
 
-#### Method
+#### Performance Summary
 
 We ran hierarchical clustering using 3 different linkage methods: average, single, and complete. The dendrograms show that single linkage is prone to chaining whereas average linkage and complete linkage tend to produce more balanced clustering. 
 
@@ -123,14 +121,7 @@ Using average linkage with 0.8 maximum merge distance seems to be the sweet spot
 - We standardized the data and applied PCA(50) before clustering, which likely reduced noise and is part of the reason we could reach a decent ARI and purity.
 - Due to the image variability, there is still background and pose variation, so we can’t expect very high internal scores, but the external scores tell us the structure is definitely there.
 ---
-### 4.2 Convolutional Neural Networks
 ### 4.2 Convolutional Neural Networks (YOLOv8 Classification)
-
-#### Method
-
-We trained a YOLOv8n-cls convolutional neural network on the Caltech-256 dataset, regrouped into our 11 high-level topics. YOLOv8-CLS learns image features directly from raw pixels and predicts a topic label using a softmax classifier.
-
-Images were split into train/test per category, resized to 224×224, and trained for 10 epochs. The model outputs softmax probabilities over the 11 topics, allowing us to evaluate how well a CNN can infer broad topics from pixel content alone.
 
 #### Results
 
@@ -185,7 +176,6 @@ These reflect the difficulty of predicting abstract topics from pixel-level feat
 - Topic labels are semantically abstract, making them harder to learn than object labels.
 - Data imbalance favors large classes (Animals, Sports), leading to stronger performance there.
 
----
 
 ---
 
