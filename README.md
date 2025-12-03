@@ -49,7 +49,7 @@ Data preprocessing methods:
 
 The machine learning algorithms/models we will use are: 
 * Convolutional Neural Networks
-CNNs automatically learn spatial hierarchies of features by directly capturing from raw pixels and give us strong performance in categorization tasks. This will be based on a specialized CNN, the YOLOv8 model, and will identify objects present in the image [8]. This is relevant to the topic since objects in the image can be used as input to classify category.
+Convolutional Neural Networks (CNNs) automatically learn spatial hierarchies of features directly from raw pixels, giving strong performance on image categorization tasks. In our project, we use a specialized CNN, the YOLOv8 model, to identify objects present in each image[8]. This is relevant to the topic since objects in the image can be used as input to classify category.
 * Logistic Regression
 Logistic regression provides an interpretable baseline classifier which maps image features to categories (football -> sports). It’s a great supervised method for comparison. This is relevant to the topic because items or features present in the image that are already extracted can allow us to complete the pipeline of identifying image topic. 
 * Hierarchical Clustering (Implemented)
